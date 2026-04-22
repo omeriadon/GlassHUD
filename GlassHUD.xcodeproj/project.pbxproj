@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		2AC08F252F98E6D800CAC432 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2AC08D852F98DB7100CAC432 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E78B5BC66C4143A3B99F4765;
+			remoteInfo = GlassHUDWorker;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		2AC08D8D2F98DB7100CAC432 /* GlassHUD.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlassHUD.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		30668222911744D8BEFBD324 /* GlassHUDWorker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlassHUDWorker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = GlassHUD;
 			sourceTree = "<group>";
 		};
+		8A04140A790B471A9A704C09 /* GlassHUDWorker */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = GlassHUDWorker;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		2AC08D8A2F98DB7100CAC432 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		36B4DE8672A14102A46D3886 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				2AC08D8F2F98DB7100CAC432 /* GlassHUD */,
+				8A04140A790B471A9A704C09 /* GlassHUDWorker */,
 				2AC08D8E2F98DB7100CAC432 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				2AC08D8D2F98DB7100CAC432 /* GlassHUD.app */,
+				30668222911744D8BEFBD324 /* GlassHUDWorker.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -59,6 +84,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				3A209B61FC4C4CA19AEAAF83 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				2AC08D8F2F98DB7100CAC432 /* GlassHUD */,
@@ -68,6 +94,28 @@
 			);
 			productName = GlassHUD;
 			productReference = 2AC08D8D2F98DB7100CAC432 /* GlassHUD.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E78B5BC66C4143A3B99F4765 /* GlassHUDWorker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 745050BDF58E433B8AE79F74 /* Build configuration list for PBXNativeTarget "GlassHUDWorker" */;
+			buildPhases = (
+				18D3E1F61B474FDC80B06F1D /* Sources */,
+				36B4DE8672A14102A46D3886 /* Frameworks */,
+				8E9E8BD4794847FA99B3B02A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8A04140A790B471A9A704C09 /* GlassHUDWorker */,
+			);
+			name = GlassHUDWorker;
+			packageProductDependencies = (
+			);
+			productName = GlassHUDWorker;
+			productReference = 30668222911744D8BEFBD324 /* GlassHUDWorker.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -81,6 +129,9 @@
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					2AC08D8C2F98DB7100CAC432 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					E78B5BC66C4143A3B99F4765 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 				};
@@ -100,6 +151,7 @@
 			projectRoot = "";
 			targets = (
 				2AC08D8C2F98DB7100CAC432 /* GlassHUD */,
+				E78B5BC66C4143A3B99F4765 /* GlassHUDWorker */,
 			);
 		};
 /* End PBXProject section */
@@ -112,9 +164,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8E9E8BD4794847FA99B3B02A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		18D3E1F61B474FDC80B06F1D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2AC08D892F98DB7100CAC432 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,7 +190,48 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		3A209B61FC4C4CA19AEAAF83 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E78B5BC66C4143A3B99F4765 /* GlassHUDWorker */;
+			targetProxy = 2AC08F252F98E6D800CAC432 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		23968A0C57E842C5ACA250CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C2HN547N49;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAccessibilityUsageDescription = "GlassHUDWorker uses accessibility to monitor system HUD changes.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "GlassHUDWorker needs access to system volume settings.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.omeriadon.GlassHUDWorker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		2AC08D962F98DB7200CAC432 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -254,7 +361,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C2HN547N49;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -286,7 +393,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C2HN547N49;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -309,6 +416,39 @@
 			};
 			name = Release;
 		};
+		C6B9D0166AA6438D974EA553 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C2HN547N49;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSAccessibilityUsageDescription = "GlassHUDWorker uses accessibility to monitor system HUD changes.";
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "GlassHUDWorker needs access to system volume settings.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.omeriadon.GlassHUDWorker;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -326,6 +466,15 @@
 			buildConfigurations = (
 				2AC08D992F98DB7200CAC432 /* Debug */,
 				2AC08D9A2F98DB7200CAC432 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		745050BDF58E433B8AE79F74 /* Build configuration list for PBXNativeTarget "GlassHUDWorker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C6B9D0166AA6438D974EA553 /* Debug */,
+				23968A0C57E842C5ACA250CE /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -8,17 +8,23 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var settings: HUDSettings
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle("Enable HUD replacement", isOn: $settings.hudReplacementEnabled)
+            Text("GlassHUDWorker must be running to replace the system HUD.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
-        .padding()
+        .padding(20)
+        .frame(width: 360)
     }
 }
 
-#Preview {
-    ContentView()
+struct ContentView_Previews: PreviewProvider {
+    static var previews: some View {
+        ContentView()
+            .environmentObject(HUDSettings())
+    }
 }
