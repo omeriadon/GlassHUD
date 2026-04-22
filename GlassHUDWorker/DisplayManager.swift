@@ -36,7 +36,12 @@ final class DisplayManager {
             return false
         }
         let target = max(0.0, min(1.0, current + delta))
-        return setSystemBrightness(Float(target))
+        return setBrightness(target)
+    }
+
+    @discardableResult
+    func setBrightness(_ value: Double) -> Bool {
+        setSystemBrightness(Float(max(0.0, min(1.0, value))))
     }
 
     private func setSystemBrightness(_ value: Float) -> Bool {

@@ -10,7 +10,9 @@ final class HUDState: ObservableObject {
 
     func show(payload: HUDPayload) {
         self.payload = payload
-        isVisible = true
+        if !isVisible {
+            isVisible = true
+        }
         resetHideTimer()
     }
 

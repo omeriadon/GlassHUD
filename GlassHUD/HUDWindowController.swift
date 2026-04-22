@@ -3,13 +3,21 @@ import Combine
 import SwiftUI
 
 final class HUDWindowController {
+    private enum Layout {
+        static let width: CGFloat = 280
+        static let height: CGFloat = 82
+        static let topPadding: CGFloat = 18
+    }
+
     private let panel: NSPanel
+    private let hostingView: NSHostingView<HUDOverlayView>
     private var cancellables = Set<AnyCancellable>()
     private var screenObserver: NSObjectProtocol?
+    private var pinnedScreen: NSScreen?
 
     init(state: HUDState) {
         panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 260, height: 76),
+            contentRect: NSRect(x: 0, y: 0, width: Layout.width, height: Layout.height),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -19,22 +27,30 @@ final class HUDWindowController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        panel.hasShadow = false
         panel.ignoresMouseEvents = true
         panel.hidesOnDeactivate = false
 
-        panel.contentView = NSHostingView(rootView: HUDOverlayView(state: state))
-        panel.orderOut(nil)
+        hostingView = NSHostingView(rootView: HUDOverlayView(state: state))
+        hostingView.wantsLayer = true
+        hostingView.layer?.backgroundColor = NSColor.clear.cgColor
+        panel.contentView = hostingView
+        panel.setContentSize(NSSize(width: Layout.width, height: Layout.height))
+        panel.isMovableByWindowBackground = false
+        panel.setFrame(targetFrame(for: currentScreen()), display: false)
+        panel.orderFrontRegardless()
 
         state.$isVisible
             .receive(on: RunLoop.main)
             .sink { [weak self] isVisible in
                 guard let self else { return }
                 if isVisible {
-                    self.updatePosition()
-                    self.panel.orderFrontRegardless()
+                    if self.pinnedScreen == nil {
+                        self.pinnedScreen = self.currentScreen()
+                    }
+                    self.repositionIfVisible()
                 } else {
-                    self.panel.orderOut(nil)
+                    self.pinnedScreen = nil
                 }
             }
             .store(in: &cancellables)
@@ -44,7 +60,7 @@ final class HUDWindowController {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.updatePosition()
+            self?.repositionIfVisible()
         }
     }
 
@@ -54,12 +70,24 @@ final class HUDWindowController {
         }
     }
 
-    private func updatePosition() {
-        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
-        let padding: CGFloat = 28
-        let size = panel.frame.size
-        let x = screen.frame.midX - (size.width / 2)
-        let y = screen.frame.maxY - size.height - padding
-        panel.setFrameOrigin(NSPoint(x: x, y: y))
+    private func repositionIfVisible() {
+        guard panel.isVisible else { return }
+        let frame = targetFrame(for: pinnedScreen ?? currentScreen())
+        panel.setFrame(frame, display: true)
+    }
+
+    private func targetFrame(for screen: NSScreen?) -> NSRect {
+        guard let screen else { return panel.frame }
+        let x = floor(screen.frame.midX - (Layout.width / 2))
+        let y = floor(screen.visibleFrame.maxY - Layout.height - Layout.topPadding)
+        return NSRect(x: x, y: y, width: Layout.width, height: Layout.height)
+    }
+
+    private func currentScreen() -> NSScreen? {
+        let mouseLocation = NSEvent.mouseLocation
+        if let underMouse = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) }) {
+            return underMouse
+        }
+        return NSScreen.main ?? NSScreen.screens.first
     }
 }

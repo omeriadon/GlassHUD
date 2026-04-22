@@ -7,6 +7,7 @@ final class WorkerController {
     private let volumeManager = VolumeManager()
     private let displayManager = DisplayManager()
     private let keyboardManager = KeyboardBacklightManager()
+    private var usingPollingFallback = false
     private lazy var observer = ChangesObserver(
         notifier: notifier,
         volumeManager: volumeManager,
@@ -16,6 +17,10 @@ final class WorkerController {
     private lazy var mediaKeyInterceptor = MediaKeyInterceptor(
         volumeManager: volumeManager,
         displayManager: displayManager,
+        keyboardManager: keyboardManager,
+        publish: { [weak self] payload in
+            self?.notifier.post(payload)
+        },
         reassertStop: { [weak self] in
             self?.reassertStop()
         }
@@ -63,8 +68,10 @@ final class WorkerController {
         guard !isEnabled else { return }
         isEnabled = true
         reassertStop()
-        mediaKeyInterceptor.start()
-        observer.start()
+        usingPollingFallback = !mediaKeyInterceptor.start()
+        if usingPollingFallback {
+            observer.start()
+        }
         systemObserver.start()
     }
 
@@ -72,7 +79,10 @@ final class WorkerController {
         guard isEnabled else { return }
         isEnabled = false
         systemObserver.stop()
-        observer.stop()
+        if usingPollingFallback {
+            observer.stop()
+            usingPollingFallback = false
+        }
         mediaKeyInterceptor.stop()
         do {
             try osdManager.start()
