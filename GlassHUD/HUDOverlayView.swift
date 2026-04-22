@@ -8,12 +8,17 @@ struct HUDOverlayView: View {
 	var body: some View {
 		ZStack {
 			if let payload = state.payload {
-				VStack(spacing: 15) {
+				VStack {
+					Spacer()
+
 					Image(systemName: iconName(for: payload))
+						.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer), options: .nonRepeating))
 						.font(.largeTitle.scaled(by: 3))
 						.frame(height: 120)
 						.foregroundStyle(.primary)
+
 					Spacer()
+
 					HUDProgressBar(value: payload.value.clamped01)
 				}
 				.padding(20)
@@ -60,10 +65,10 @@ private struct HUDProgressBar: View {
 			ZStack(alignment: .leading) {
 				Capsule()
 					.fill(Color.white.opacity(0.2))
-					.frame(height: 15)
+					.frame(height: 25)
 				Capsule()
 					.fill(Color.white.opacity(0.85))
-					.frame(height: 15)
+					.frame(height: 25)
 					.frame(width: max(6, proxy.size.width * value))
 					.animation(.snappy(duration: 0.1), value: value)
 			}
