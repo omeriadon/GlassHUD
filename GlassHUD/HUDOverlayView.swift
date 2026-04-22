@@ -20,11 +20,11 @@ struct HUDOverlayView: View {
 
 					HUDProgressBar(value: payload.value.clamped01)
 				}
-				.padding(15)
+				.padding(17)
 				.frame(width: 260, height: 260)
 				.glassEffect(
-					.clear,
-					in: RoundedRectangle(cornerRadius: 25, style: .continuous)
+					.regular,
+					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
 				)
 				.blur(radius: state.isVisible ? 0 : 10)
 				.opacity(state.isVisible ? 1 : 0)
@@ -64,15 +64,13 @@ private struct HUDProgressBar: View {
 			ZStack(alignment: .leading) {
 				Capsule()
 					.fill(Color.white.opacity(0.15))
-					.frame(height: 17)
 				Capsule()
 					.fill(Color.white.opacity(0.85))
-					.frame(height: 17)
 					.frame(width: max(0, proxy.size.width * value))
 					.animation(.snappy(duration: 0.12), value: value)
 			}
 		}
-
+		.frame(height: 22)
 	}
 }
 
