@@ -1,6 +1,13 @@
 import SwiftUI
 import MaterialView
 
+enum HUDOverlayLayout {
+	static let contentPadding: CGFloat = 17
+	static let cardSize: CGFloat = 260
+	static let outerPadding: CGFloat = 20
+	static let windowSize: CGFloat = cardSize + (outerPadding * 2)
+}
+
 struct HUDOverlayView: View {
 	@ObservedObject var state: HUDState
 
@@ -21,22 +28,21 @@ struct HUDOverlayView: View {
 
 					HUDProgressBar(value: payload.value.clamped01)
 				}
-				.padding(17)
-				.frame(width: 260, height: 260)
+				.padding(HUDOverlayLayout.contentPadding)
+				.frame(width: HUDOverlayLayout.cardSize, height: HUDOverlayLayout.cardSize)
 //				.glassEffect(
 //					.regular,
 //					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
 //				)
 				.background {
 
-					
 					MaterialView(effect: CustomBlurView, cornerRadius: 29)
 				}
 				.blur(radius: state.isVisible ? 0 : 10)
 				.opacity(state.isVisible ? 1 : 0)
 				.scaleEffect(state.isVisible ? 1 : 1.05)
 				.animation(.easeInOut(duration: 0.2), value: state.isVisible)
-				.padding(20)
+				.padding(HUDOverlayLayout.outerPadding)
 			}
 		}
 	}
@@ -46,6 +52,8 @@ struct HUDOverlayView: View {
 			case .volume:
 				if payload.isMuted == true || payload.value <= 0.01 {
 					return "speaker.slash.fill"
+				} else if payload.value == 1 {
+					return "horn.blast"
 				}
 				return "speaker.wave.3.fill"
 

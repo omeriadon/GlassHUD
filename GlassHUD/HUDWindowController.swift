@@ -4,9 +4,8 @@ import SwiftUI
 
 final class HUDWindowController {
 	private enum Layout {
-		static let width: CGFloat = 280
-		static let height: CGFloat = 82
-		static let topPadding: CGFloat = 18
+		static let width: CGFloat = HUDOverlayLayout.windowSize
+		static let height: CGFloat = HUDOverlayLayout.windowSize
 	}
 
 	private let panel: NSPanel
@@ -93,8 +92,9 @@ final class HUDWindowController {
 
 	private func targetFrame(for screen: NSScreen?) -> NSRect {
 		guard let screen else { return panel.frame }
-		let x = floor(screen.frame.midX - (Layout.width / 2))
-		let y = floor(screen.visibleFrame.maxY - Layout.height - Layout.topPadding)
+		let visibleFrame = screen.visibleFrame
+		let x = floor(visibleFrame.midX - (Layout.width / 2))
+		let y = floor(visibleFrame.midY - (Layout.height / 2))
 		return NSRect(x: x, y: y, width: Layout.width, height: Layout.height)
 	}
 
