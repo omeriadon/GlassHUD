@@ -7,7 +7,6 @@ private let kSystemDefinedEventType = CGEventType(rawValue: 14)!
 final class MediaKeyInterceptor {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
-    private let applyQueue = DispatchQueue(label: "com.omeriadon.GlassHUDWorker.media-key-apply", qos: .userInitiated)
     private let volumeManager: VolumeManager
     private let displayManager: DisplayManager
     private let keyboardManager: KeyboardBacklightManager
@@ -164,6 +163,7 @@ final class MediaKeyInterceptor {
                 self.bumpVolume(direction: .down)
             case .mute:
                 if isPress {
+                    try? self.volumeManager.toggleMute()
                     self.toggleMute()
                 }
             case .brightnessUp:
@@ -201,6 +201,7 @@ final class MediaKeyInterceptor {
         var current = volumeState ?? (try? volumeManager.read()) ?? VolumeState(value: 0.5, isMuted: false)
         let base = current.isMuted ? 0.0 : current.value
         let target = snappedStep(from: base, direction: direction)
+        try? volumeManager.setVolume(target, unmute: true)
         current = VolumeState(value: target, isMuted: false)
         volumeState = current
         publish(
@@ -212,9 +213,6 @@ final class MediaKeyInterceptor {
                 isMuted: current.isMuted
             )
         )
-        applyQueue.async { [volumeManager] in
-            try? volumeManager.setVolume(target, unmute: true)
-        }
     }
 
     private func toggleMute() {
@@ -230,14 +228,12 @@ final class MediaKeyInterceptor {
                 isMuted: current.isMuted
             )
         )
-        applyQueue.async { [volumeManager] in
-            try? volumeManager.toggleMute()
-        }
     }
 
     private func bumpBrightness(direction: StepDirection) {
         let base = brightnessState ?? (try? displayManager.readBrightness()) ?? 0.5
         let target = snappedStep(from: base, direction: direction)
+        _ = displayManager.setBrightness(target)
         brightnessState = target
         publish(
             HUDPayload(
@@ -248,9 +244,6 @@ final class MediaKeyInterceptor {
                 isMuted: nil
             )
         )
-        applyQueue.async { [displayManager] in
-            _ = displayManager.setBrightness(target)
-        }
     }
 
     private func bumpBacklight(direction: StepDirection) {

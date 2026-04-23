@@ -11,6 +11,7 @@ enum HUDOverlayLayout {
 
 struct HUDOverlayView: View {
 	@ObservedObject var state: HUDState
+	@State private var displayedProgress: Double = 0
 
 	var body: some View {
 		ZStack {
@@ -20,18 +21,17 @@ struct HUDOverlayView: View {
 
 					Image(systemName: iconName(for: payload), variableValue: payload.value.clamped01)
 						.symbolRenderingMode(.hierarchical)
-						.contentTransition(
-							state.animateSymbolChanges
-								? .symbolEffect(.replace.magic(fallback: .downUp.byLayer))
-								: .identity
-						)
+						.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer)))
 						.font(.system(size: 80))
 						.frame(height: 190)
 						.foregroundStyle(.primary)
 
 					Spacer()
 
-					HUDProgressBar(value: payload.value.clamped01)
+					HUDProgressBar(
+						value: displayedProgress,
+						animateValueChanges: state.animateSymbolChanges
+					)
 				}
 				.padding(HUDOverlayLayout.contentPadding)
 				.frame(width: HUDOverlayLayout.cardSize, height: HUDOverlayLayout.cardSize)
@@ -58,6 +58,15 @@ struct HUDOverlayView: View {
 				.animation(.easeInOut(duration: HUDOverlayLayout.visibilityAnimationDuration), value: state.isVisible)
 				.padding(HUDOverlayLayout.outerPadding)
 			}
+		}
+		.onAppear {
+			if let payload = state.payload {
+				displayedProgress = payload.value.clamped01
+			}
+		}
+		.onChange(of: state.payload?.value) { _, newValue in
+			guard let newValue else { return }
+			displayedProgress = newValue.clamped01
 		}
 	}
 
@@ -97,6 +106,7 @@ struct HUDOverlayView: View {
 
 private struct HUDProgressBar: View {
 	let value: Double
+	let animateValueChanges: Bool
 
 	var body: some View {
 		GeometryReader { proxy in
@@ -106,12 +116,10 @@ private struct HUDProgressBar: View {
 				Capsule()
 					.fill(Color.primary)
 					.frame(width: max(0, proxy.size.width * value))
+					.animation(animateValueChanges ? .snappy(duration: 0.12) : nil, value: value)
 			}
 		}
 		.frame(height: 22)
-		.transaction { transaction in
-			transaction.animation = nil
-		}
 	}
 }
 

@@ -8,13 +8,17 @@ final class HUDState: ObservableObject {
     @Published var animateSymbolChanges = true
 
     private var hideTimer: Timer?
+    private var clearPayloadWorkItem: DispatchWorkItem?
+    private let clearPayloadDelay: TimeInterval = HUDOverlayLayout.visibilityAnimationDuration + 0.03
 
     func show(payload: HUDPayload) {
+        clearPayloadWorkItem?.cancel()
+        clearPayloadWorkItem = nil
+
         let wasVisible = isVisible
         if !wasVisible {
             animateSymbolChanges = false
         }
-
         self.payload = payload
 
         if !wasVisible {
@@ -31,6 +35,13 @@ final class HUDState: ObservableObject {
         isVisible = false
         hideTimer?.invalidate()
         hideTimer = nil
+
+        let clearPayloadWorkItem = DispatchWorkItem { [weak self] in
+            guard let self, !self.isVisible else { return }
+            self.payload = nil
+        }
+        self.clearPayloadWorkItem = clearPayloadWorkItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + clearPayloadDelay, execute: clearPayloadWorkItem)
     }
 
     private func resetHideTimer() {
