@@ -35,10 +35,6 @@ struct HUDOverlayView: View {
 				}
 				.padding(HUDOverlayLayout.contentPadding)
 				.frame(width: HUDOverlayLayout.cardSize, height: HUDOverlayLayout.cardSize)
-//				.glassEffect(
-//					.regular,
-//					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
-//				)
 				.background {
 					MaterialView(
 						effect: HUDMaterialConfiguration.effect,
@@ -77,6 +73,10 @@ struct HUDOverlayView: View {
 			case .brightness:
 				if payload.value  == 1 {
 					return "sun.max.fill"
+				} else if payload.value >= 0.5 {
+					return "sun.max"
+				} else if payload.value == 0 {
+					return "circle"
 				}
 				return "sun.min"
 
