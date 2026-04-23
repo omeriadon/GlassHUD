@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2AF3353F2F99154F00CA0124 /* MaterialView in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF3353E2F99154F00CA0124 /* MaterialView */; };
+		2AF335452F9919B100CA0124 /* MaterialView in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF335442F9919B100CA0124 /* MaterialView */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		2AC08F252F98E6D800CAC432 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -39,6 +44,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2AF335452F9919B100CA0124 /* MaterialView in Frameworks */,
+				2AF3353F2F99154F00CA0124 /* MaterialView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +98,8 @@
 			);
 			name = GlassHUD;
 			packageProductDependencies = (
+				2AF3353E2F99154F00CA0124 /* MaterialView */,
+				2AF335442F9919B100CA0124 /* MaterialView */,
 			);
 			productName = GlassHUD;
 			productReference = 2AC08D8D2F98DB7100CAC432 /* GlassHUD.app */;
@@ -145,6 +154,9 @@
 			);
 			mainGroup = 2AC08D842F98DB7100CAC432;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2AF335432F9919B100CA0124 /* XCLocalSwiftPackageReference "../../../../Downloads/MaterialView-main" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2AC08D8E2F98DB7100CAC432 /* Products */;
 			projectDirPath = "";
@@ -480,6 +492,24 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2AF335432F9919B100CA0124 /* XCLocalSwiftPackageReference "../../../../Downloads/MaterialView-main" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../../../Downloads/MaterialView-main";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2AF3353E2F99154F00CA0124 /* MaterialView */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MaterialView;
+		};
+		2AF335442F9919B100CA0124 /* MaterialView */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MaterialView;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2AC08D852F98DB7100CAC432 /* Project object */;
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import MaterialView
 
 struct HUDOverlayView: View {
 	@ObservedObject var state: HUDState
@@ -22,10 +23,15 @@ struct HUDOverlayView: View {
 				}
 				.padding(17)
 				.frame(width: 260, height: 260)
-				.glassEffect(
-					.regular,
-					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
-				)
+//				.glassEffect(
+//					.regular,
+//					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
+//				)
+				.background {
+
+					
+					MaterialView(effect: CustomBlurView, cornerRadius: 29)
+				}
 				.blur(radius: state.isVisible ? 0 : 10)
 				.opacity(state.isVisible ? 1 : 0)
 				.scaleEffect(state.isVisible ? 1 : 1.05)
@@ -55,7 +61,6 @@ struct HUDOverlayView: View {
 	}
 }
 
-
 private struct HUDProgressBar: View {
 	let value: Double
 
@@ -63,9 +68,9 @@ private struct HUDProgressBar: View {
 		GeometryReader { proxy in
 			ZStack(alignment: .leading) {
 				Capsule()
-					.fill(Color.white.opacity(0.15))
+					.fill(Color.primary.opacity(0.15))
 				Capsule()
-					.fill(Color.white.opacity(0.85))
+					.fill(Color.primary)
 					.frame(width: max(0, proxy.size.width * value))
 					.animation(.snappy(duration: 0.12), value: value)
 			}
