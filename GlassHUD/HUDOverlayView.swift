@@ -1,5 +1,5 @@
-import SwiftUI
 import MaterialView
+import SwiftUI
 
 enum HUDOverlayLayout {
 	static let contentPadding: CGFloat = 17
@@ -10,7 +10,7 @@ enum HUDOverlayLayout {
 }
 
 struct HUDOverlayView: View {
-	@ObservedObject var state: HUDState
+	let state: HUDState
 	@State private var displayedProgress: Double = 0
 
 	var body: some View {
@@ -81,7 +81,7 @@ struct HUDOverlayView: View {
 				return "speaker.wave.3.fill"
 
 			case .brightness:
-				if payload.value  == 1 {
+				if payload.value == 1 {
 					return "sun.max.fill"
 				} else if payload.value >= 0.5 {
 					return "sun.max"

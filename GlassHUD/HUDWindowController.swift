@@ -1,5 +1,5 @@
 import AppKit
-import Combine
+import Observation
 import SwiftUI
 
 final class HUDWindowController {
@@ -12,7 +12,6 @@ final class HUDWindowController {
 	private let state: HUDState
 	private let panel: NSPanel
 	private let hostingView: NSHostingView<HUDOverlayView>
-	private var cancellables = Set<AnyCancellable>()
 	private var screenObserver: NSObjectProtocol?
 	private var pinnedScreen: NSScreen?
 	private var hideWorkItem: DispatchWorkItem?
@@ -54,37 +53,8 @@ final class HUDWindowController {
 		panel.isMovableByWindowBackground = false
 		panel.setFrame(targetFrame(for: currentScreen()), display: false)
 
-		state.$isVisible
-			.receive(on: RunLoop.main)
-			.sink { [weak self] isVisible in
-				guard let self else { return }
-
-				if isVisible {
-					self.hideWorkItem?.cancel()
-					self.hideWorkItem = nil
-
-					if self.pinnedScreen == nil {
-						self.pinnedScreen = self.currentScreen()
-					}
-
-					DispatchQueue.main.async {
-						self.reposition()
-						self.panel.orderFrontRegardless()
-					}
-				} else {
-					self.pinnedScreen = nil
-					let hideWorkItem = DispatchWorkItem { [weak self] in
-						guard let self, !self.state.isVisible else { return }
-						self.panel.orderOut(nil)
-					}
-					self.hideWorkItem = hideWorkItem
-					DispatchQueue.main.asyncAfter(
-						deadline: .now() + Layout.hideAnimationDuration,
-						execute: hideWorkItem
-					)
-				}
-			}
-			.store(in: &cancellables)
+		applyVisibilityState(isVisible: state.isVisible)
+		startVisibilityObservation()
 
 		screenObserver = NotificationCenter.default.addObserver(
 			forName: NSApplication.didChangeScreenParametersNotification,
@@ -105,6 +75,45 @@ final class HUDWindowController {
 	private func reposition() {
 		let frame = targetFrame(for: pinnedScreen ?? currentScreen())
 		panel.setFrame(frame, display: true)
+	}
+
+	private func startVisibilityObservation() {
+		withObservationTracking {
+			_ = state.isVisible
+		} onChange: { [weak self] in
+			DispatchQueue.main.async { [weak self] in
+				guard let self else { return }
+				self.applyVisibilityState(isVisible: self.state.isVisible)
+				self.startVisibilityObservation()
+			}
+		}
+	}
+
+	private func applyVisibilityState(isVisible: Bool) {
+		if isVisible {
+			hideWorkItem?.cancel()
+			hideWorkItem = nil
+
+			if pinnedScreen == nil {
+				pinnedScreen = currentScreen()
+			}
+
+			DispatchQueue.main.async {
+				self.reposition()
+				self.panel.orderFrontRegardless()
+			}
+		} else {
+			pinnedScreen = nil
+			let hideWorkItem = DispatchWorkItem { [weak self] in
+				guard let self, !self.state.isVisible else { return }
+				self.panel.orderOut(nil)
+			}
+			self.hideWorkItem = hideWorkItem
+			DispatchQueue.main.asyncAfter(
+				deadline: .now() + Layout.hideAnimationDuration,
+				execute: hideWorkItem
+			)
+		}
 	}
 
 	private func repositionIfVisible() {

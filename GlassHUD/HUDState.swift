@@ -1,11 +1,12 @@
-import Combine
-import SwiftUI
+import Foundation
+import Observation
 
 @MainActor
-final class HUDState: ObservableObject {
-    @Published var isVisible = false
-    @Published var payload: HUDPayload?
-    @Published var animateSymbolChanges = true
+@Observable
+final class HUDState {
+    var isVisible = false
+    var payload: HUDPayload?
+    var animateSymbolChanges = true
 
     private var hideTimer: Timer?
     private var showWorkItem: DispatchWorkItem?

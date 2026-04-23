@@ -1,114 +1,121 @@
 import Foundation
 import os
+import CoreAudio
 
 final class ChangesObserver {
-    private let notifier: HUDNotifier
-    private let volumeManager: VolumeManager
-    private let displayManager: DisplayManager
-    private let keyboardManager: KeyboardBacklightManager
-    private let queue = DispatchQueue(label: "com.omeriadon.GlassHUDWorker.poller", qos: .background)
-    private let logger = Logger(subsystem: "com.omeriadon.GlassHUDWorker", category: "changes")
+	private let notifier: HUDNotifier
+	private let volumeManager: VolumeManager
+	private let displayManager: DisplayManager
+	private let keyboardManager: KeyboardBacklightManager
 
-    private var timer: DispatchSourceTimer?
-    private var lastVolume: VolumeState?
-    private var lastBrightness: Double?
-    private var lastBacklight: Double?
+	private let logger = Logger(subsystem: "com.omeriadon.GlassHUDWorker", category: "changes")
 
-    init(
-        notifier: HUDNotifier,
-        volumeManager: VolumeManager = VolumeManager(),
-        displayManager: DisplayManager = DisplayManager(),
-        keyboardManager: KeyboardBacklightManager = KeyboardBacklightManager()
-    ) {
-        self.notifier = notifier
-        self.volumeManager = volumeManager
-        self.displayManager = displayManager
-        self.keyboardManager = keyboardManager
-    }
+	private var lastVolume: VolumeState?
+	private var lastBrightness: Double?
+	private var lastBacklight: Double?
 
-    func start() {
-        guard timer == nil else { return }
-        let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now(), repeating: .milliseconds(200))
-        timer.setEventHandler { [weak self] in
-            self?.poll()
-        }
-        timer.resume()
-        self.timer = timer
-    }
+	init(
+		notifier: HUDNotifier,
+		volumeManager: VolumeManager = VolumeManager(),
+		displayManager: DisplayManager = DisplayManager(),
+		keyboardManager: KeyboardBacklightManager = KeyboardBacklightManager()
+	) {
+		self.notifier = notifier
+		self.volumeManager = volumeManager
+		self.displayManager = displayManager
+		self.keyboardManager = keyboardManager
+	}
 
-    func stop() {
-        timer?.cancel()
-        timer = nil
-    }
+	func start() {
+		setupVolumeListener()
+		setupBrightnessListeners()
 
-    private func poll() {
-        do {
-            let volume = try volumeManager.read()
-            if shouldEmitVolume(volume) {
-                let payload = HUDPayload(
-                    show: true,
-                    type: .volume,
-                    value: volume.isMuted ? 0 : volume.value,
-                    icon: nil,
-                    isMuted: volume.isMuted
-                )
-                notifier.post(payload)
-                lastVolume = volume
-            }
-        } catch {
-            logger.error("Volume read failed: \(error.localizedDescription)")
-        }
+		// Grab current state so we don't trigger on a "zero" diff later
+		syncInitialState()
 
-        do {
-            if let brightness = try displayManager.readBrightness(),
-               shouldEmitValue(brightness, lastValue: lastBrightness) {
-                let payload = HUDPayload(
-                    show: true,
-                    type: .brightness,
-                    value: brightness,
-                    icon: nil,
-                    isMuted: nil
-                )
-                notifier.post(payload)
-                lastBrightness = brightness
-            }
-        } catch {
-            logger.error("Display brightness read failed: \(error.localizedDescription)")
-        }
+		logger.info("Observers active.")
+	}
 
-        do {
-            if let backlight = try keyboardManager.readBrightness(),
-               shouldEmitValue(backlight, lastValue: lastBacklight) {
-                let payload = HUDPayload(
-                    show: true,
-                    type: .backlight,
-                    value: backlight,
-                    icon: nil,
-                    isMuted: nil
-                )
-                notifier.post(payload)
-                lastBacklight = backlight
-            }
-        } catch {
-            logger.error("Keyboard backlight read failed: \(error.localizedDescription)")
-        }
-    }
+	/// Stops all distributed notifications.
+	/// Note: CoreAudio blocks are generally cleaned up by the OS on process termination,
+	/// but we clear the notification observers here to prevent ghost triggers.
+	func stop() {
+		DistributedNotificationCenter.default().removeObserver(self)
+		logger.info("Observers stopped.")
+	}
 
-    private func shouldEmitVolume(_ newValue: VolumeState) -> Bool {
-        guard let lastVolume else {
-            return true
-        }
-        if lastVolume.isMuted != newValue.isMuted {
-            return true
-        }
-        return abs(lastVolume.value - newValue.value) >= 0.05
-    }
+	private func syncInitialState() {
+		lastVolume = try? volumeManager.read()
+		lastBrightness = try? displayManager.readBrightness()
+		lastBacklight = try? keyboardManager.readBrightness()
+	}
 
-    private func shouldEmitValue(_ newValue: Double, lastValue: Double?) -> Bool {
-        guard let lastValue else {
-            return true
-        }
-        return abs(lastValue - newValue) >= 0.05
-    }
+	// MARK: - Volume (CoreAudio)
+	private func setupVolumeListener() {
+		var address = AudioObjectPropertyAddress(
+			mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+			mScope: kAudioObjectPropertyScopeGlobal,
+			mElement: kAudioObjectPropertyElementMain
+		)
+
+		AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, nil) { [weak self] _, _ in
+			// userInteractive QoS ensures this jumps to the front of the CPU line
+			DispatchQueue.global(qos: .userInteractive).async {
+				self?.handleVolumeChange()
+			}
+		}
+	}
+
+	private func handleVolumeChange() {
+		guard let volume = try? volumeManager.read() else { return }
+
+		let payload = HUDPayload(
+			show: true,
+			type: .volume,
+			value: volume.isMuted ? 0 : volume.value,
+			icon: nil,
+			isMuted: volume.isMuted
+		)
+
+		DispatchQueue.main.async {
+			self.notifier.post(payload)
+			self.lastVolume = volume
+		}
+	}
+
+	// MARK: - Brightness & Backlight
+	private func setupBrightnessListeners() {
+		let dist = DistributedNotificationCenter.default()
+
+		// Listen for internal macOS BezelServices events
+		dist.addObserver(
+			forName: NSNotification.Name("com.apple.BezelServices.BM_BrightnessChanged"),
+			object: nil,
+			queue: .main
+		) { [weak self] _ in
+			self?.handleBrightnessChange()
+		}
+
+		dist.addObserver(
+			forName: NSNotification.Name("com.apple.BezelServices.BM_KbdBrightnessChanged"),
+			object: nil,
+			queue: .main
+		) { [weak self] _ in
+			self?.handleBacklightChange()
+		}
+	}
+
+	private func handleBrightnessChange() {
+		guard let val = try? displayManager.readBrightness() else { return }
+		let payload = HUDPayload(show: true, type: .brightness, value: val, icon: nil, isMuted: nil)
+		notifier.post(payload)
+		lastBrightness = val
+	}
+
+	private func handleBacklightChange() {
+		guard let val = try? keyboardManager.readBrightness() else { return }
+		let payload = HUDPayload(show: true, type: .backlight, value: val, icon: nil, isMuted: nil)
+		notifier.post(payload)
+		lastBacklight = val
+	}
 }
