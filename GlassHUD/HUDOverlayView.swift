@@ -53,7 +53,8 @@ struct HUDOverlayView: View {
 					)
 				}
 				.opacity(state.isVisible ? 1 : 0)
-				.scaleEffect(state.isVisible ? 1 : 1.05)
+				.blur(radius: state.isVisible ? 0 : 10)
+				.scaleEffect(state.isVisible ? 1 : 1.1)
 				.animation(.easeInOut(duration: HUDOverlayLayout.visibilityAnimationDuration), value: state.isVisible)
 				.padding(HUDOverlayLayout.outerPadding)
 			}
