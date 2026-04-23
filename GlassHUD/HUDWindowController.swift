@@ -6,15 +6,20 @@ final class HUDWindowController {
 	private enum Layout {
 		static let width: CGFloat = HUDOverlayLayout.windowSize
 		static let height: CGFloat = HUDOverlayLayout.windowSize
+		static let hideAnimationDuration: TimeInterval = HUDOverlayLayout.visibilityAnimationDuration
 	}
 
+	private let state: HUDState
 	private let panel: NSPanel
 	private let hostingView: NSHostingView<HUDOverlayView>
 	private var cancellables = Set<AnyCancellable>()
 	private var screenObserver: NSObjectProtocol?
 	private var pinnedScreen: NSScreen?
+	private var hideWorkItem: DispatchWorkItem?
 
 	init(state: HUDState) {
+		self.state = state
+
 		final class KeyablePanel: NSPanel {
 			override var canBecomeKey: Bool {
 				true
@@ -48,7 +53,6 @@ final class HUDWindowController {
 		panel.setContentSize(NSSize(width: Layout.width, height: Layout.height))
 		panel.isMovableByWindowBackground = false
 		panel.setFrame(targetFrame(for: currentScreen()), display: false)
-		panel.orderFrontRegardless()
 
 		state.$isVisible
 			.receive(on: RunLoop.main)
@@ -56,15 +60,28 @@ final class HUDWindowController {
 				guard let self else { return }
 
 				if isVisible {
+					self.hideWorkItem?.cancel()
+					self.hideWorkItem = nil
+
 					if self.pinnedScreen == nil {
 						self.pinnedScreen = self.currentScreen()
 					}
 
 					DispatchQueue.main.async {
-						self.repositionIfVisible()
+						self.reposition()
+						self.panel.orderFrontRegardless()
 					}
 				} else {
 					self.pinnedScreen = nil
+					let hideWorkItem = DispatchWorkItem { [weak self] in
+						guard let self, !self.state.isVisible else { return }
+						self.panel.orderOut(nil)
+					}
+					self.hideWorkItem = hideWorkItem
+					DispatchQueue.main.asyncAfter(
+						deadline: .now() + Layout.hideAnimationDuration,
+						execute: hideWorkItem
+					)
 				}
 			}
 			.store(in: &cancellables)
@@ -79,15 +96,20 @@ final class HUDWindowController {
 	}
 
 	deinit {
+		hideWorkItem?.cancel()
 		if let screenObserver {
 			NotificationCenter.default.removeObserver(screenObserver)
 		}
 	}
 
-	private func repositionIfVisible() {
-		guard panel.isVisible else { return }
+	private func reposition() {
 		let frame = targetFrame(for: pinnedScreen ?? currentScreen())
 		panel.setFrame(frame, display: true)
+	}
+
+	private func repositionIfVisible() {
+		guard panel.isVisible else { return }
+		reposition()
 	}
 
 	private func targetFrame(for screen: NSScreen?) -> NSRect {

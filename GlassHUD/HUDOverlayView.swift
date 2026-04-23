@@ -6,6 +6,7 @@ enum HUDOverlayLayout {
 	static let cardSize: CGFloat = 260
 	static let outerPadding: CGFloat = 20
 	static let windowSize: CGFloat = cardSize + (outerPadding * 2)
+	static let visibilityAnimationDuration: TimeInterval = 0.2
 }
 
 struct HUDOverlayView: View {
@@ -19,7 +20,11 @@ struct HUDOverlayView: View {
 
 					Image(systemName: iconName(for: payload), variableValue: payload.value.clamped01)
 						.symbolRenderingMode(.hierarchical)
-						.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer)))
+						.contentTransition(
+							state.animateSymbolChanges
+								? .symbolEffect(.replace.magic(fallback: .downUp.byLayer))
+								: .identity
+						)
 						.font(.system(size: 80))
 						.frame(height: 190)
 						.foregroundStyle(.primary)
@@ -35,13 +40,25 @@ struct HUDOverlayView: View {
 //					in: RoundedRectangle(cornerRadius: 29, style: .continuous)
 //				)
 				.background {
-
-					MaterialView(effect: CustomBlurView, cornerRadius: 29)
+					MaterialView(
+						effect: HUDMaterialConfiguration.effect,
+						state: HUDMaterialConfiguration.state,
+						isWindowContentView: HUDMaterialConfiguration.isWindowContentView,
+						blendingMode: HUDMaterialConfiguration.blendingMode,
+						blendGroup: HUDMaterialConfiguration.blendGroup,
+						cornerRadius: HUDMaterialConfiguration.cornerRadius,
+						cornerMask: HUDMaterialConfiguration.cornerMask,
+						isEmphasized: HUDMaterialConfiguration.isEmphasized,
+						maskImage: HUDMaterialConfiguration.maskImage,
+						usesContinuousCorners: HUDMaterialConfiguration.usesContinuousCorners,
+						scale: HUDMaterialConfiguration.scale,
+						reduceTransparencyOverride: HUDMaterialConfiguration.reduceTransparencyOverride,
+						increaseContrastOverride: HUDMaterialConfiguration.increaseContrastOverride
+					)
 				}
-				.blur(radius: state.isVisible ? 0 : 10)
 				.opacity(state.isVisible ? 1 : 0)
 				.scaleEffect(state.isVisible ? 1 : 1.05)
-				.animation(.easeInOut(duration: 0.2), value: state.isVisible)
+				.animation(.easeInOut(duration: HUDOverlayLayout.visibilityAnimationDuration), value: state.isVisible)
 				.padding(HUDOverlayLayout.outerPadding)
 			}
 		}
@@ -58,7 +75,10 @@ struct HUDOverlayView: View {
 				return "speaker.wave.3.fill"
 
 			case .brightness:
-				return "sun.max.fill"
+				if payload.value  == 1 {
+					return "sun.max.fill"
+				}
+				return "sun.min"
 
 			case .backlight:
 				return "keyboard"

@@ -5,19 +5,25 @@ import SwiftUI
 final class HUDState: ObservableObject {
     @Published var isVisible = false
     @Published var payload: HUDPayload?
+    @Published var animateSymbolChanges = true
 
     private var hideTimer: Timer?
-    private let hideAnimationDuration: TimeInterval = 0.2
 
     func show(payload: HUDPayload) {
-        if !isVisible {
-            withTransaction(Transaction(animation: nil)) {
-                self.payload = payload
-            }
-            isVisible = true
-        } else {
-            self.payload = payload
+        let wasVisible = isVisible
+        if !wasVisible {
+            animateSymbolChanges = false
         }
+
+        self.payload = payload
+
+        if !wasVisible {
+            isVisible = true
+            DispatchQueue.main.async { [weak self] in
+                self?.animateSymbolChanges = true
+            }
+        }
+
         resetHideTimer()
     }
 
@@ -25,13 +31,6 @@ final class HUDState: ObservableObject {
         isVisible = false
         hideTimer?.invalidate()
         hideTimer = nil
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + hideAnimationDuration) { [weak self] in
-            guard let self, !self.isVisible else { return }
-            withTransaction(Transaction(animation: nil)) {
-                self.payload = nil
-            }
-        }
     }
 
     private func resetHideTimer() {
