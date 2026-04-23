@@ -82,7 +82,12 @@ struct HUDOverlayView: View {
 				return "sun.min"
 
 			case .backlight:
-				return "keyboard"
+				if payload.value == 0 {
+					return "minus"
+				} else if payload.value < 0.5 {
+					return "light.min"
+				}
+				return "light.max"
 
 			case .mic:
 				return "mic.fill"
@@ -101,10 +106,12 @@ private struct HUDProgressBar: View {
 				Capsule()
 					.fill(Color.primary)
 					.frame(width: max(0, proxy.size.width * value))
-					.animation(.snappy(duration: 0.12), value: value)
 			}
 		}
 		.frame(height: 22)
+		.transaction { transaction in
+			transaction.animation = nil
+		}
 	}
 }
 
