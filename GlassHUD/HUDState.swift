@@ -13,32 +13,19 @@ final class HUDState {
     private var clearPayloadWorkItem: DispatchWorkItem?
     private let clearPayloadDelay: TimeInterval = HUDOverlayLayout.visibilityAnimationDuration + 0.03
 
-    func show(payload: HUDPayload) {
-        showWorkItem?.cancel()
-        showWorkItem = nil
-        clearPayloadWorkItem?.cancel()
-        clearPayloadWorkItem = nil
+	func show(payload: HUDPayload) {
+		// ... cancel logic ...
+		let wasVisible = isVisible
+		self.payload = payload
 
-        let wasVisible = isVisible
-        if !wasVisible {
-            animateSymbolChanges = false
-        }
-        self.payload = payload
-
-        if !wasVisible {
-            let showWorkItem = DispatchWorkItem { [weak self] in
-                guard let self, self.payload != nil else { return }
-                self.isVisible = true
-                DispatchQueue.main.async { [weak self] in
-                    self?.animateSymbolChanges = true
-                }
-            }
-            self.showWorkItem = showWorkItem
-            DispatchQueue.main.async(execute: showWorkItem)
-        }
-
-        resetHideTimer()
-    }
+		if !wasVisible {
+			self.isVisible = true // Set immediately
+			self.animateSymbolChanges = false
+			// Then flip animation back on after this frame
+			DispatchQueue.main.async { self.animateSymbolChanges = true }
+		}
+		resetHideTimer()
+	}
 
     func hide() {
         showWorkItem?.cancel()

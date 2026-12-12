@@ -8,12 +8,10 @@ final class WorkerController {
     private let displayManager = DisplayManager()
     private let keyboardManager = KeyboardBacklightManager()
     private var usingPollingFallback = false
-    private lazy var observer = ChangesObserver(
-        notifier: notifier,
-        volumeManager: volumeManager,
-        displayManager: displayManager,
-        keyboardManager: keyboardManager
-    )
+	
+	private lazy var observer = ChangesObserver(
+		notifier: notifier
+	)
     private lazy var mediaKeyInterceptor = MediaKeyInterceptor(
         volumeManager: volumeManager,
         displayManager: displayManager,

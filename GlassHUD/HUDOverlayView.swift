@@ -11,7 +11,6 @@ enum HUDOverlayLayout {
 
 struct HUDOverlayView: View {
 	let state: HUDState
-	@State private var displayedProgress: Double = 0
 
 	var body: some View {
 		ZStack {
@@ -19,6 +18,7 @@ struct HUDOverlayView: View {
 				VStack {
 					Spacer()
 
+					// Use the value directly from the payload to avoid @State latency
 					Image(systemName: iconName(for: payload), variableValue: payload.value.clamped01)
 						.symbolRenderingMode(.hierarchical)
 						.contentTransition(.symbolEffect(.replace.magic(fallback: .downUp.byLayer)))
@@ -29,7 +29,7 @@ struct HUDOverlayView: View {
 					Spacer()
 
 					HUDProgressBar(
-						value: displayedProgress,
+						value: payload.value.clamped01, // Bind directly to the source of truth
 						animateValueChanges: state.animateSymbolChanges
 					)
 				}
@@ -55,49 +55,24 @@ struct HUDOverlayView: View {
 				.opacity(state.isVisible ? 1 : 0)
 				.blur(radius: state.isVisible ? 0 : 10)
 				.scaleEffect(state.isVisible ? 1 : 1.1)
-				.animation(.easeInOut(duration: HUDOverlayLayout.visibilityAnimationDuration), value: state.isVisible)
+				// Use a tighter animation for visibility to make it feel snappier
+				.animation(.spring(duration: 0.15, bounce: 0, blendDuration: 0), value: state.isVisible)
 				.padding(HUDOverlayLayout.outerPadding)
 			}
-		}
-		.onAppear {
-			if let payload = state.payload {
-				displayedProgress = payload.value.clamped01
-			}
-		}
-		.onChange(of: state.payload?.value) { _, newValue in
-			guard let newValue else { return }
-			displayedProgress = newValue.clamped01
 		}
 	}
 
 	private func iconName(for payload: HUDPayload) -> String {
 		switch payload.type {
 			case .volume:
-				if payload.isMuted == true || payload.value <= 0.01 {
-					return "speaker.slash.fill"
-				} else if payload.value == 1 {
-					return "horn.blast"
-				}
+				if payload.isMuted == true || payload.value <= 0.01 { return "speaker.slash.fill" }
+				if payload.value == 1 { return "horn.blast" }
 				return "speaker.wave.3.fill"
-
 			case .brightness:
-				if payload.value == 1 {
-					return "sun.max.fill"
-				} else if payload.value >= 0.5 {
-					return "sun.max"
-				} else if payload.value == 0 {
-					return "circle"
-				}
-				return "sun.min"
-
+				if payload.value == 1 { return "sun.max.fill" }
+				return payload.value >= 0.5 ? "sun.max" : "sun.min"
 			case .backlight:
-				if payload.value == 0 {
-					return "minus"
-				} else if payload.value < 0.5 {
-					return "light.min"
-				}
-				return "light.max"
-
+				return payload.value == 0 ? "minus" : (payload.value < 0.5 ? "light.min" : "light.max")
 			case .mic:
 				return "mic.fill"
 		}
@@ -109,14 +84,17 @@ private struct HUDProgressBar: View {
 	let animateValueChanges: Bool
 
 	var body: some View {
-		GeometryReader { proxy in
-			ZStack(alignment: .leading) {
-				Capsule()
-					.fill(Color.primary.opacity(0.15))
+		ZStack(alignment: .leading) {
+			Capsule()
+				.fill(Color.primary.opacity(0.15))
+
+			// We use GeometryReader ONLY for the width calculation
+			GeometryReader { proxy in
 				Capsule()
 					.fill(Color.primary)
 					.frame(width: max(0, proxy.size.width * value))
-					.animation(animateValueChanges ? .snappy(duration: 0.12) : nil, value: value)
+				// .snappy is good, but .interactiveSpring is faster for volume sliders
+					.animation(animateValueChanges ? .interactiveSpring(response: 0.15, dampingFraction: 0.8) : nil, value: value)
 			}
 		}
 		.frame(height: 22)
